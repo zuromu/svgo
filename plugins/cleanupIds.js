@@ -215,6 +215,19 @@ export const fn = (_root, params) => {
          */
         const isIdPreserved = (id) =>
           preserveIds.has(id) || hasStringPrefix(id, preserveIdPrefixes);
+        /**
+         * IDs referenced with a malformed reference pointing to no element.
+         * Generated ids should not collide with them to avoid retargeting
+         * such references to the wrong element. Computed before any renaming
+         * as renaming removes elements from the map of ids.
+         * @type {Set<string>}
+         */
+        const danglingReferenceIds = new Set();
+        for (const id of referencesById.keys()) {
+          if (!nodeById.has(id)) {
+            danglingReferenceIds.add(id);
+          }
+        }
         /** @type {?number[]} */
         let currentId = null;
         for (const [id, refs] of referencesById) {
@@ -229,8 +242,12 @@ export const fn = (_root, params) => {
                 currentIdString = getIdString(currentId);
               } while (
                 isIdPreserved(currentIdString) ||
-                (referencesById.has(currentIdString) &&
-                  nodeById.get(currentIdString) == null)
+                danglingReferenceIds.has(currentIdString) ||
+                // ids of unreferenced elements are kept when remove is
+                // disabled and should not be taken by generated ids
+                (!remove &&
+                  nodeById.has(currentIdString) &&
+                  !referencesById.has(currentIdString))
               );
               node.attributes.id = currentIdString;
               for (const { element, name } of refs) {

@@ -1,0 +1,27 @@
+Should not give two elements the same generated id when unused ids are kept.
+
+See: https://github.com/svg/svgo/issues/2237
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <path id="x" d="M0 0"/>
+        <path id="a" d="M1 1"/>
+    </defs>
+    <use href="#x"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <path id="b" d="M0 0"/>
+        <path id="a" d="M1 1"/>
+    </defs>
+    <use href="#b"/>
+</svg>
+
+@@@
+
+{"remove": false}

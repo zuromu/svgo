@@ -1,0 +1,28 @@
+Should generate consecutive minified ids which stay stable on a second pass.
+
+Renaming an element deleted its old id from the map of ids, so the generator
+treated ids reassigned earlier in the same pass as taken and skipped them.
+
+See: https://github.com/svg/svgo/issues/2237
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <path id="b" d="M0 0"/>
+        <path id="a" d="M1 1"/>
+    </defs>
+    <use href="#b"/>
+    <use href="#a"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <path id="a" d="M0 0"/>
+        <path id="b" d="M1 1"/>
+    </defs>
+    <use href="#a"/>
+    <use href="#b"/>
+</svg>
